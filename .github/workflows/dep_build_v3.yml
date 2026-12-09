@@ -17,7 +17,7 @@ jobs:
       matrix:
         java_version: ['17', '21']
     env:
-      JAVA_OPTS: "-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
+      MAVEN_OPTS: "-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -29,6 +29,6 @@ jobs:
         java-version: ${{ matrix.java_version }}
         cache: 'maven'
     - name: Build and test
-      run: ./mvnw -B -ff -ntp clean verify
+      run: ./mvnw -B -ff -ntp -T 1C clean verify
 
 # No recursive rebuild (yet?)
