@@ -43,7 +43,11 @@ jobs:
         # gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE # env variable for GPG private key passphrase
     - name: Build
       # Modules are mostly independent: build them in parallel (-T 1C)
-      run: ./mvnw -B -q -ff -ntp -T 1C verify
+      # TEMPORARY timing diagnostics: verbose output, show downloads
+      run: |
+        nproc
+        time ./mvnw -B -v
+        time ./mvnw -B -ff -T 1C verify
     - name: Extract project Maven version
       if: ${{ github.event_name != 'pull_request' && matrix.java_version == '17' }}
       id: projectVersion
