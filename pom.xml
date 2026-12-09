@@ -35,6 +35,9 @@
   <properties>
     <!-- for Reproducible Builds -->
     <project.build.outputTimestamp>2026-11-08T02:59:20Z</project.build.outputTimestamp>
+    <!-- Default (empty) value so that Surefire's "@{argLine}" resolves even when
+         JaCoCo's prepare-agent is skipped (-Djacoco.skip=true) -->
+    <argLine></argLine>
   </properties>
 
   <dependencies>
@@ -88,6 +91,32 @@
           <!-- Inherited from oss-base. Generate PackageVersion.java.-->
           <groupId>com.google.code.maven-replacer-plugin</groupId>
           <artifactId>replacer</artifactId>
+        </plugin>
+        <plugin>
+          <!-- Only instrument our own classes for coverage: by default JaCoCo
+               instruments everything test JVM loads (databind, JUnit, AssertJ,
+               Mockito, 3rd-party libs), which is costly and not reported anyway -->
+          <groupId>org.jacoco</groupId>
+          <artifactId>jacoco-maven-plugin</artifactId>
+          <executions>
+            <execution>
+              <id>default</id>
+              <configuration>
+                <includes>
+                  <include>tools.jackson.datatype.*</include>
+                </includes>
+              </configuration>
+            </execution>
+          </executions>
+        </plugin>
+        <plugin>
+          <!-- Test JVMs are short-lived: C1-only JIT warms up faster.
+               "@{argLine}" retains JaCoCo agent settings -->
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <configuration>
+            <argLine>@{argLine} -XX:+TieredCompilation -XX:TieredStopAtLevel=1</argLine>
+          </configuration>
         </plugin>
       </plugins>
     </pluginManagement>

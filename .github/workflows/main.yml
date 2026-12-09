@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded runs for PRs (but not for branch pushes, which deploy snapshots)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: 'ubuntu-24.04'
@@ -20,7 +25,8 @@ jobs:
       matrix:
         java_version: ['17', '21', '24']
     env:
-      JAVA_OPTS: "-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
+      # Maven reads MAVEN_OPTS (not JAVA_OPTS); C1-only JIT speeds up short-lived JVM
+      MAVEN_OPTS: "-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Set up JDK
@@ -36,8 +42,10 @@ jobs:
         # gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }} # Value of the GPG private key to import
         # gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE # env variable for GPG private key passphrase
     - name: Build
-      run: ./mvnw -B -q -ff -ntp verify
+      # Modules are mostly independent: build them in parallel (-T 1C)
+      run: ./mvnw -B -q -ff -ntp -T 1C verify
     - name: Extract project Maven version
+      if: ${{ github.event_name != 'pull_request' && matrix.java_version == '17' }}
       id: projectVersion
       run: echo "version=$(./mvnw org.apache.maven.plugins:maven-help-plugin:3.5.1:evaluate -DforceStdout -Dexpression=project.version -q)" >> $GITHUB_OUTPUT
     - name: Deploy snapshot
@@ -47,13 +55,11 @@ jobs:
         CI_DEPLOY_PASSWORD: ${{ secrets.CENTRAL_DEPLOY_PASSWORD }}
         # MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
       run: ./mvnw -B -q -ff -DskipTests -ntp source:jar deploy
-    - name: Generate code coverage 
-      if: ${{ github.event_name != 'pull_request' && matrix.java_version == '17' }}
-      run: ./mvnw -B -q -ff -ntp test
-    - name: Publish code coverage 
+    # Coverage reports (<module>/target/site/jacoco/jacoco.xml) were already produced
+    # by "verify" in the Build step above: no need to re-run tests; Codecov finds them
+    - name: Publish code coverage
       if: ${{ github.event_name != 'pull_request' && matrix.java_version == '17' }}
       uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
-        files: ./target/site/jacoco/jacoco.xml
         flags: unittests
