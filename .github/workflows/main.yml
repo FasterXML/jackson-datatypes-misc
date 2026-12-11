@@ -83,7 +83,7 @@ jobs:
         CI_DEPLOY_USERNAME: ${{ secrets.CENTRAL_DEPLOY_USERNAME }}
         CI_DEPLOY_PASSWORD: ${{ secrets.CENTRAL_DEPLOY_PASSWORD }}
         # MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
-      run: ./mvnw -B -q -ff -DskipTests -ntp source:jar deploy
+      run: ./mvnw -B -q -ff -DskipTests -ntp -Dcyclonedx.skip=true source:jar deploy
     # Coverage reports (<module>/target/site/jacoco/jacoco.xml) were already produced
     # by "verify" in the Build step above: no need to re-run tests; Codecov finds them
     - name: Publish code coverage
