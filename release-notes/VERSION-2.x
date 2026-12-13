@@ -58,6 +58,7 @@ No changes since 2.19.0
 #51: Unify testing structure/tools to JUnit5 [JSTEP-10]
  (contributed by Joo-Hyuk K)
 
+2.18.13 (12-Dec-2026)
 2.18.12 (17-Oct-2026)
 2.18.11 (20-Sep-2026)
 2.18.10 (15-Aug-2026)
