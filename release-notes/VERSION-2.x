@@ -15,6 +15,7 @@ Modules:
 
 #105: Bump `org.json:json` to latest, `20260814`
 
+2.23.1 (12-Dec-2026)
 2.23.0 (07-Nov-2026)
 
 No changes since 2.22
