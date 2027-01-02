@@ -1,6 +1,7 @@
 package com.fasterxml.jackson.datatype.jsr353;
 
 import java.io.IOException;
+import java.math.BigInteger;
 import java.util.Map;
 
 import javax.json.*;
@@ -86,7 +87,13 @@ public class JsonValueSerializer extends StdSerializer<JsonValue>
             {
                 JsonNumber num = (JsonNumber) value;
                 if (num.isIntegral()) {
-                    g.writeNumber(num.longValue());
+                    // `longValue()` would silently truncate larger values
+                    final BigInteger big = num.bigIntegerValue();
+                    if (big.bitLength() < 64) {
+                        g.writeNumber(big.longValue());
+                    } else {
+                        g.writeNumber(big);
+                    }
                 } else {
                     // 26-Feb-2013, tatu: Apparently no way to know if we need heavy BigDecimal
                     //   or not. Let's err on side of correct-if-slow to avoid losing precision.
