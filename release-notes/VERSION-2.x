@@ -13,6 +13,7 @@ Modules:
 
 2.24.0 (not yet released)
 
+#125: (joda-money, javax-money) Support `CurrencyUnit` as `Map` key
 #105: Bump `org.json:json` to latest, `20260814`
 
 2.23.1 (12-Dec-2026)

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.core.Version;
 
 import com.fasterxml.jackson.databind.Module;
 import com.fasterxml.jackson.databind.module.SimpleDeserializers;
+import com.fasterxml.jackson.databind.module.SimpleKeyDeserializers;
 import com.fasterxml.jackson.databind.module.SimpleSerializers;
 
 public class JodaMoneyModule extends Module
@@ -49,6 +50,10 @@ public class JodaMoneyModule extends Module
         sers.addSerializer(CurrencyUnit.class, new CurrencyUnitSerializer());
         sers.addSerializer(Money.class, new MoneySerializer(amountConverter));
         context.addSerializers(sers);
+
+        // Keys are written using `toString()`, which gives the currency code
+        context.addKeyDeserializers(new SimpleKeyDeserializers()
+                .addDeserializer(CurrencyUnit.class, new CurrencyUnitKeyDeserializer()));
     }
 
     public JodaMoneyModule withAmountRepresentation(final AmountRepresentation representation) {
