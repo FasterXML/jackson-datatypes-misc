@@ -58,6 +58,9 @@ public class MoneyDeserializer extends StdDeserializer<Money>
 
         if (p.isExpectedStartObjectToken()) {
             p.nextToken();
+        } else if (!p.hasToken(JsonToken.FIELD_NAME) && !p.hasToken(JsonToken.END_OBJECT)) {
+            // Not an Object at all: do not report as missing property
+            return (Money) ctxt.handleUnexpectedToken(getValueType(ctxt), p);
         }
 
         for (; p.currentToken() == JsonToken.FIELD_NAME; p.nextToken()) {
@@ -85,7 +88,14 @@ public class MoneyDeserializer extends StdDeserializer<Money>
         } else if (currencyUnit == null) {
             missingName = F_CURRENCY;
         } else {
-            return amountConverter.toMoney(currencyUnit, amount);
+            try {
+                return amountConverter.toMoney(currencyUnit, amount);
+            } catch (ArithmeticException e) {
+                // Joda-Money reports too many decimals (and overflow) this way
+                return ctxt.reportInputMismatch(this,
+                        "Invalid `Money` amount %s for currency %s: %s",
+                        amount, currencyUnit.getCode(), e.getMessage());
+            }
         }
 
         return ctxt.reportPropertyInputMismatch(getValueType(ctxt), missingName,
