@@ -196,6 +196,14 @@ public class JsonValueDeserializer extends StdDeserializer<JsonValue> {
                 case VALUE_STRING:
                     b.add(p.getText());
                     break;
+                case VALUE_EMBEDDED_OBJECT: {
+                    // as for Object values: binary data is added as Base64 text
+                    Object ob = p.getEmbeddedObject();
+                    if (ob instanceof byte[]) {
+                        b.add(ctxt.getBase64Variant().encode((byte[]) ob, false));
+                        break;
+                    }
+                }
                 default:
                     return (JsonArray) ctxt.handleUnexpectedToken(JsonArray.class, p);
             }
