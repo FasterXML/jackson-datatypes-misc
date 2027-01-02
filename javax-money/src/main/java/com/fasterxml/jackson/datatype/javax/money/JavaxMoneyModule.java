@@ -10,6 +10,7 @@ import org.apiguardian.api.API;
 import com.fasterxml.jackson.core.Version;
 import com.fasterxml.jackson.databind.Module;
 import com.fasterxml.jackson.databind.module.SimpleDeserializers;
+import com.fasterxml.jackson.databind.module.SimpleKeyDeserializers;
 import com.fasterxml.jackson.databind.module.SimpleSerializers;
 
 import static org.apiguardian.api.API.Status.EXPERIMENTAL;
@@ -52,6 +53,14 @@ public final class JavaxMoneyModule extends Module
         serializers.addSerializer(CurrencyUnit.class, new CurrencyUnitSerializer());
         serializers.addSerializer(MonetaryAmount.class, new MonetaryAmountSerializer(names, writer, formatFactory));
         context.addSerializers(serializers);
+
+        final SimpleSerializers keySerializers = new SimpleSerializers();
+        keySerializers.addSerializer(CurrencyUnit.class, new CurrencyUnitKeySerializer());
+        context.addKeySerializers(keySerializers);
+
+        final SimpleKeyDeserializers keyDeserializers = new SimpleKeyDeserializers();
+        keyDeserializers.addDeserializer(CurrencyUnit.class, new CurrencyUnitKeyDeserializer());
+        context.addKeyDeserializers(keyDeserializers);
 
         final SimpleDeserializers deserializers = new SimpleDeserializers();
         deserializers.addDeserializer(CurrencyUnit.class, new CurrencyUnitDeserializer());
